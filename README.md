@@ -20,6 +20,10 @@
 
 ## התרחישים ב-Make (הרצה מוצלחת)
 
+**תרחיש A: קליטת בקשה (מיידי).** Tally Watch New Responses ← Google Sheets Add a Row ללשונית "בקשות", עם ברירות מחדל לשדות ריקים ותאריך שליחה מחושב.
+
+<img src="screens/scenario-a.png" width="420">
+
 **תרחיש B: שליחת המלצות.** Search Rows (בקשות שהגיע יום השליחה שלהן) ← 2 חיפושי SerpApi (גוגל שופינג + גוגל) ← Make AI בוחר הצעות ← Parse JSON ← Iterator ← Text aggregator (כרטיסי HTML) ← Gmail ← Update Row (סטטוס "נשלחו המלצות"). כל המודולים ירוקים ✓.
 
 <img src="screens/scenario-b.png" width="900">
