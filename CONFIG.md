@@ -565,11 +565,15 @@ initial_events:
 
 **כלים:**
 
-| שם הכלי | מודול | מה קבוע | מה הסוכן ממלא |
+| שם הכלי | מודול | מה הסוכן ממלא | Query parameters קבועים (שורות רגילות) |
 |---|---|---|---|
-| `search_google_shopping` | HTTP → Make a request, GET, No authentication | URL: `https://serpapi.com/search.json?engine=google_shopping&gl=il&hl=iw&location=Israel&num=40&json_restrictor=shopping_results[].{title,source,price,extracted_price,product_link,link,delivery,second_hand_condition,rating,reviews}&api_key=…` | Query parameters: "Let AI Agent decide", פרמטר אחד `q` |
-| `search_google_web` | אותו דבר | URL: `…?engine=google&gl=il&hl=iw&google_domain=google.co.il&num=20&json_restrictor=organic_results[].{title,link,source,snippet,rich_snippet},inline_products,immersive_products&api_key=…` | `q` |
+| `search_google_shopping` | HTTP → Make a request, GET, No authentication | **URL** במצב "Let AI Agent decide", עם Add details: תמיד `https://serpapi.com/search.json?q=<מילות חיפוש מקודדות>`, רק `q` ב-URL | `engine=google_shopping`, `gl=il`, `hl=iw`, `location=Israel`, `num=40`, `json_restrictor=shopping_results[].{title,source,price,extracted_price,product_link,link,delivery,second_hand_condition,rating,reviews}`, `api_key=PASTE_YOUR_SERPAPI_KEY` |
+| `search_google_web` | אותו דבר | אותו דבר (רק `q` ב-URL) | `engine=google`, `gl=il`, `hl=iw`, `google_domain=google.co.il`, `num=20`, `json_restrictor=organic_results[].{title,link,source,snippet,rich_snippet},inline_products,immersive_products`, `api_key=PASTE_YOUR_SERPAPI_KEY` |
 
-ב-URL האמיתי ה-`json_restrictor` מקודד (`%5B%5D.%7B…%7D`). תיאור הכלי (Tool description) אומר לסוכן מה הכלי מחזיר ומתי להשתמש בו: שופינג הוא הכלי הראשי, גוגל רגיל רק כשחסרות התאמות או כדי להשוות מחירים.
+תיאור הכלי (Tool description) אומר לסוכן מה הכלי מחזיר ומתי להשתמש בו: שופינג הוא הכלי הראשי, גוגל רגיל רק כשחסרות התאמות או כדי להשוות מחירים.
+
+**לקח מהבדיקה:** בגרסה הראשונה ה-URL היה קבוע וה-`q` היה ב-Query parameters במצב "Let AI Agent decide". זה שדה מסוג מערך, והסוכן שלח `{}` ריק, אז SerpApi החזיר `Missing query q parameter` ויצא מייל שגיאה ריק. הפתרון: לתת לסוכן למלא רק את ה-URL (שדה טקסט פשוט) עם `q`, ואת כל השאר להשאיר כשורות קבועות.
+
+**הרצת בדיקה (29.11.2026):** בקשה לבקבוק. הסוכן קרא ל-`search_google_shopping` פעמיים, החזיר 4 המלצות אמיתיות, Gmail שלח את כרטיסי ה-HTML והסטטוס עודכן. 24 שניות, כ-11.6 קרדיטים לריצה.
 
 **הקמה מאפס:** לשכפל את B (⋮ → Clone), למחוק את שני מודולי ה-HTTP ואת Make AI, להוסיף בין הפילטר ל-Parse JSON את **Make AI Agent → Run an agent**, להדביק את ההנחיות ואת ה-Input, ואז על הסוכן: **+ → Add tool → HTTP → Make a request** פעמיים לפי הטבלה. ב-Parse JSON למפות `Response` של הסוכן.
