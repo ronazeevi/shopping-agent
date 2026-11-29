@@ -546,3 +546,30 @@ initial_events:
 | עלות | חינם בתוכניות החינמיות: Make (~1,000 operations בחודש), SerpApi (2 חיפושים לבקשה) |
 
 **נבדק:** 28.11.2026, בקשה "בקבוק נירוסטה עם קש", עד 50 ₪, רק חדש, מישראל. התקבל מייל עם הצעות אמיתיות. אחר כך נבדק גם **המייל בעיצוב כרטיסים**: הגיע מעוצב וקריא. **מה עוד לא טוב:** הסינון לא מושלם, וחלק מההצעות לא עומדות בכל הדרישות (ראו "שיפור עתידי" ב-Architecture סעיף 9).
+
+## 13. גרסה 2: הגדרות תרחיש C (Make AI Agent)
+
+| הגדרה | ערך |
+|---|---|
+| תרחיש | `Shopping Agent – AI Agent (C)`, העתק של B שבו שני מודולי ה-HTTP ו-Make AI הוחלפו במודול אחד |
+| מודול | **Make AI Agent → Run an agent** |
+| Connection | Make's AI Provider (default). חיבור עם מפתח משלך (OpenAI / Anthropic) רק בתוכנית בתשלום |
+| Model | `Recommended: Medium` |
+| Instructions | [`make/agent-instructions.md`](make/agent-instructions.md) |
+| Input | פרטי הבקשה ממופים מ-Search Rows: מוצר, מחיר מקסימלי, למי, סוג, חובה, רצוי, לא מתאים, מותגים, יד שנייה, חו״ל, ימי עסקים, איך לקבל, כמה המלצות, הערות |
+| Conversation ID | ריק (אין זיכרון בין ריצות) |
+| Maximum LLM steps per agent call | **8** (ברירת המחדל 100) |
+| Step timeout | ריק = 300 שניות |
+| Enable compaction | Yes |
+| Response format | Text (JSON בלבד לפי ההנחיות). המודול הבא, Parse JSON, ממפה `11.Response` |
+
+**כלים:**
+
+| שם הכלי | מודול | מה קבוע | מה הסוכן ממלא |
+|---|---|---|---|
+| `search_google_shopping` | HTTP → Make a request, GET, No authentication | URL: `https://serpapi.com/search.json?engine=google_shopping&gl=il&hl=iw&location=Israel&num=40&json_restrictor=shopping_results[].{title,source,price,extracted_price,product_link,link,delivery,second_hand_condition,rating,reviews}&api_key=…` | Query parameters: "Let AI Agent decide", פרמטר אחד `q` |
+| `search_google_web` | אותו דבר | URL: `…?engine=google&gl=il&hl=iw&google_domain=google.co.il&num=20&json_restrictor=organic_results[].{title,link,source,snippet,rich_snippet},inline_products,immersive_products&api_key=…` | `q` |
+
+ב-URL האמיתי ה-`json_restrictor` מקודד (`%5B%5D.%7B…%7D`). תיאור הכלי (Tool description) אומר לסוכן מה הכלי מחזיר ומתי להשתמש בו: שופינג הוא הכלי הראשי, גוגל רגיל רק כשחסרות התאמות או כדי להשוות מחירים.
+
+**הקמה מאפס:** לשכפל את B (⋮ → Clone), למחוק את שני מודולי ה-HTTP ואת Make AI, להוסיף בין הפילטר ל-Parse JSON את **Make AI Agent → Run an agent**, להדביק את ההנחיות ואת ה-Input, ואז על הסוכן: **+ → Add tool → HTTP → Make a request** פעמיים לפי הטבלה. ב-Parse JSON למפות `Response` של הסוכן.
